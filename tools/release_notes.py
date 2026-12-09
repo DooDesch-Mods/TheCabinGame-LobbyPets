@@ -25,6 +25,20 @@ def body(version, root=None):
     )
 
 
+# The Nexus v3 API rejects longer file version descriptions with 422
+# "is longer than max length"; the full notes go to the changelog field.
+NEXUS_DESCRIPTION_LIMIT = 255
+
+
+def nexus_description(version, root=None, limit=NEXUS_DESCRIPTION_LIMIT):
+    items = [line[2:].strip() for line in section(version, root).splitlines() if line.startswith("- ")]
+    text = " ".join(items)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:.")
+    return cut + "..."
+
+
 def nexus(version, root=None):
     notes = section(version, root)
     notes = re.sub(r"^### (.+)$", r"[b]\1[/b]", notes, flags=re.M)
