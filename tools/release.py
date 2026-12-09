@@ -30,6 +30,7 @@ def main():
     package.require_acceptance()
     release_body = release_notes.body(package.VERSION)
     nexus_notes = release_notes.nexus(package.VERSION)
+    nexus_description = release_notes.nexus_description(package.VERSION)
     archive = package.ROOT / "dist" / f"{package.MOD}-{package.VERSION}.zip"
     package.verify(archive, candidate=False)
     nexus = os.environ.get("PUBLISH_NEXUS") == "true"
@@ -72,10 +73,10 @@ def main():
             raise ValueError("uploaded release checksum differs from verified ZIP")
     print(f"info: confirmed published tag, ZIP and checksum: {release['html_url']}")
     notes = nexus_notes
-    if any("\n" in value for value in [package.MOD, package.VERSION, str(archive)]):
+    if any("\n" in value for value in [package.MOD, package.VERSION, str(archive), nexus_description]):
         raise ValueError("invalid multiline workflow output")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-        output.write(f"version={package.VERSION}\nasset={archive}\ndisplay_name={package.MOD} {package.VERSION}\nnexus_ready={str(nexus).lower()}\nnotes<<NEXUS_NOTES\n{notes}\nNEXUS_NOTES\n")
+        output.write(f"version={package.VERSION}\nasset={archive}\ndisplay_name={package.MOD} {package.VERSION}\nnexus_ready={str(nexus).lower()}\ndescription={nexus_description}\nnotes<<NEXUS_NOTES\n{notes}\nNEXUS_NOTES\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
         summary.write(f"Confirmed release: {release['html_url']}\n\nNexus upload requested: {nexus}\n")
 

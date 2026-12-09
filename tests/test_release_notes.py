@@ -23,6 +23,16 @@ class Notes(unittest.TestCase):
             self.assertIn("[b]Fixed[/b]", release_notes.nexus("2.0.0", path))
             self.assertIn("[list]", release_notes.nexus("2.0.0", path))
 
+    def test_nexus_description_fits_the_api_limit(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "tests") as folder:
+            path = Path(folder)
+            (path / "CHANGELOG.md").write_text("## 2.0.0\n\n### Fixed\n\n- Short fix.\n- Second fix.\n", encoding="utf-8")
+            self.assertEqual(release_notes.nexus_description("2.0.0", path), "Short fix. Second fix.")
+            (path / "CHANGELOG.md").write_text("## 2.0.0\n\n### Fixed\n\n- " + "word " * 120 + "\n", encoding="utf-8")
+            text = release_notes.nexus_description("2.0.0", path)
+            self.assertLessEqual(len(text), release_notes.NEXUS_DESCRIPTION_LIMIT)
+            self.assertTrue(text.endswith("..."))
+
     def test_missing_empty_and_duplicate_sections_fail(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "tests") as folder:
             path = Path(folder)

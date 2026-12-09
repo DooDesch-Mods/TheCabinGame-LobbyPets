@@ -73,7 +73,7 @@ jobs:
           filename: ${{ steps.target.outputs.asset }}
           version: ${{ steps.target.outputs.version }}
           display_name: ${{ steps.target.outputs.display_name }}
-          description: ${{ steps.target.outputs.notes }}
+          description: ${{ steps.target.outputs.description }}
           mod_id: ${{ vars.NEXUS_MOD_ID }}
           changelog: ${{ steps.target.outputs.notes }}
           category: main
